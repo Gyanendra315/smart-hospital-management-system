@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Hospital Management System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="login-card card shadow-lg p-4">
+    <div class="text-center mb-4">
+      <div class="login-logo"><i class="fa-solid fa-hospital"></i></div>
+      <h4 class="fw-bold mt-3 mb-0">Smart Hospital</h4>
+      <small class="text-muted">Appointment &amp; Patient Management</small>
+    </div>
+    <form id="loginForm" novalidate>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Email</label>
+        <div class="input-group"><span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
+        <input type="email" id="loginEmail" class="form-control" placeholder="admin@hospital.com"></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Password</label>
+        <div class="input-group"><span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+        <input type="password" id="loginPass" class="form-control" placeholder="Password"></div>
+      </div>
+      <div id="loginError" class="alert alert-danger py-2 d-none"></div>
+      <button class="btn btn-primary w-100 py-2" type="submit"><i class="fa-solid fa-right-to-bracket me-2"></i>Login</button>
+    </form>
+    <p class="text-center text-muted small mt-3 mb-0">Demo: admin@hospital.com / admin123</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="d-none">
+  <aside id="sidebar">
+    <div class="brand"><i class="fa-solid fa-hospital-user"></i><span>Smart Hospital</span></div>
+    <nav class="nav flex-column">
+      <a href="#" class="nav-link" data-page="dashboard"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a>
+      <a href="#" class="nav-link" data-page="patients"><i class="fa-solid fa-user-injured"></i><span>Patients</span></a>
+      <a href="#" class="nav-link" data-page="doctors"><i class="fa-solid fa-user-doctor"></i><span>Doctors</span></a>
+      <a href="#" class="nav-link" data-page="departments"><i class="fa-solid fa-building"></i><span>Departments</span></a>
+      <a href="#" class="nav-link" data-page="appointments"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a>
+      <a href="#" class="nav-link" data-page="records"><i class="fa-solid fa-file-medical"></i><span>Medical Records</span></a>
+    </nav>
+    <button class="btn btn-outline-light logout-btn" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i><span class="ms-2">Logout</span></button>
+  </aside>
+  <div id="overlay"></div>
+
+  <main id="content">
+    <header class="topbar">
+      <button class="btn btn-light" id="menuBtn" title="Toggle sidebar"><i class="fa-solid fa-bars"></i></button>
+      <h5 class="mb-0 fw-bold d-none d-lg-block" id="pageTitle">Dashboard</h5>
+      <div class="gs-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="globalSearch" class="form-control" placeholder="Search patients, doctors, appointments, records..." autocomplete="off">
+        <div id="gsResults" class="gs-results d-none"></div>
+      </div>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <span class="badge bg-warning-subtle text-warning-emphasis d-none d-md-inline">DEMO DATA</span>
+        <button class="btn btn-light" id="themeBtn" title="Light / Dark mode"><i class="fa-solid fa-moon"></i></button>
+        <div class="dropdown">
+          <button class="btn btn-light position-relative" data-bs-toggle="dropdown" data-bs-auto-close="outside" title="Notifications">
+            <i class="fa-solid fa-bell"></i><span id="notifBadge" class="badge rounded-pill bg-danger notif-badge d-none">0</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end notif-menu p-0">
+            <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+              <b>Notifications</b>
+              <span><a href="#" class="small me-2" onclick="markNotifsRead();return false">Mark read</a><a href="#" class="small text-danger" onclick="clearNotifs();return false">Clear</a></span>
+            </div>
+            <div id="notifList"></div>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="btn btn-light d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+            <span class="avatar avatar-sm">A</span><span class="d-none d-sm-inline fw-semibold">Admin</span><i class="fa-solid fa-chevron-down small"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li class="px-3 py-2"><b>Administrator</b><br><small class="text-muted">admin@hospital.com</small></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#" onclick="toggleTheme();return false"><i class="fa-solid fa-circle-half-stroke me-2"></i>Toggle theme</a></li>
+            <li><a class="dropdown-item" href="#" onclick="exportBackup();return false"><i class="fa-solid fa-download me-2"></i>Export backup (JSON)</a></li>
+            <li><a class="dropdown-item" href="#" onclick="resetDemo();return false"><i class="fa-solid fa-rotate-left me-2"></i>Reset demo data</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="#" id="logoutLink"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="p-3 p-md-4">
+      <!-- Dashboard -->
+      <section id="page-dashboard" class="page">
+        <div class="card hero p-3 p-md-4 mb-4">
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <div><h4 class="fw-bold mb-1" id="greeting">Welcome</h4><div class="opacity-75">Here is what is happening at the hospital today.</div></div>
+            <div class="ms-md-auto d-flex flex-wrap gap-2">
+              <button class="btn btn-light" onclick="openForm('patients')"><i class="fa-solid fa-user-plus me-1"></i>New Patient</button>
+              <button class="btn btn-light" onclick="openForm('appointments')"><i class="fa-solid fa-calendar-plus me-1"></i>Book Appointment</button>
+              <button class="btn btn-light" onclick="openForm('doctors')"><i class="fa-solid fa-user-doctor me-1"></i>Add Doctor</button>
+              <button class="btn btn-light" onclick="openForm('records')"><i class="fa-solid fa-file-circle-plus me-1"></i>Add Record</button>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3 mb-4" id="statCards"></div>
+        <div class="row g-3 mb-4">
+          <div class="col-lg-7"><div class="card h-100 p-3"><h6 class="fw-bold mb-3">Monthly Appointments</h6><div id="monthChart"></div></div></div>
+          <div class="col-lg-5"><div class="card h-100 p-3"><h6 class="fw-bold mb-3">Appointment Status</h6><div id="statusChart"></div></div></div>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-lg-5"><div class="card h-100 p-3"><h6 class="fw-bold mb-3">Department-wise Statistics</h6><div id="deptChart"></div></div></div>
+          <div class="col-lg-7"><div class="card h-100 p-3"><h6 class="fw-bold mb-3">Recent Patient Registrations</h6><div class="table-responsive" id="regTable"></div></div></div>
+        </div>
+        <div class="card p-3"><h6 class="fw-bold mb-3">Recent Appointments</h6><div class="table-responsive" id="recentTable"></div></div>
+      </section>
+
+      <!-- Patients -->
+      <section id="page-patients" class="page d-none">
+        <div class="page-head">
+          <input class="form-control" id="search-patients" placeholder="Search patients by name or ID..." oninput="render('patients')">
+          <select class="form-select" id="filter-pstatus" onchange="render('patients')"><option value="">All Status</option><option>Active</option><option>Inactive</option><option>Discharged</option></select>
+          <button class="btn btn-outline-secondary" onclick="exportCSV('patients')" title="Export CSV"><i class="fa-solid fa-file-csv me-1"></i>Export</button>
+          <button class="btn btn-primary" onclick="openForm('patients')"><i class="fa-solid fa-plus me-1"></i>Add Patient</button>
+        </div>
+        <div class="card"><div class="table-responsive" id="table-patients"></div></div>
+      </section>
+
+      <!-- Patient profile -->
+      <section id="page-patient" class="page d-none"><div id="patientProfile"></div></section>
+
+      <!-- Doctors -->
+      <section id="page-doctors" class="page d-none">
+        <div class="page-head">
+          <input class="form-control" id="search-doctors" placeholder="Search doctors by name..." oninput="render('doctors')">
+          <select class="form-select" id="filter-ddept" onchange="render('doctors')"></select>
+          <button class="btn btn-outline-secondary" onclick="exportCSV('doctors')"><i class="fa-solid fa-file-csv me-1"></i>Export</button>
+          <button class="btn btn-primary" onclick="openForm('doctors')"><i class="fa-solid fa-plus me-1"></i>Add Doctor</button>
+        </div>
+        <div class="card"><div class="table-responsive" id="table-doctors"></div></div>
+      </section>
+
+      <!-- Doctor profile -->
+      <section id="page-doctor" class="page d-none"><div id="doctorProfile"></div></section>
+
+      <!-- Departments -->
+      <section id="page-departments" class="page d-none">
+        <div class="page-head">
+          <input class="form-control" id="search-departments" placeholder="Search departments..." oninput="render('departments')">
+          <button class="btn btn-outline-secondary" onclick="exportCSV('departments')"><i class="fa-solid fa-file-csv me-1"></i>Export</button>
+          <button class="btn btn-primary" onclick="openForm('departments')"><i class="fa-solid fa-plus me-1"></i>Add Department</button>
+        </div>
+        <div class="card"><div class="table-responsive" id="table-departments"></div></div>
+      </section>
+
+      <!-- Appointments -->
+      <section id="page-appointments" class="page d-none">
+        <div class="page-head flex-wrap">
+          <input class="form-control" id="search-appointments" placeholder="Search patient, doctor or token..." oninput="render('appointments')">
+          <input type="date" class="form-control" id="filter-date" onchange="render('appointments')" title="Filter by date">
+          <select class="form-select" id="filter-status" onchange="render('appointments')">
+            <option value="">All Status</option><option>Pending</option><option>Approved</option><option>Completed</option><option>Cancelled</option><option>Rejected</option>
+          </select>
+          <button class="btn btn-outline-secondary" onclick="clearFilters()"><i class="fa-solid fa-xmark me-1"></i>Clear</button>
+          <button class="btn btn-outline-secondary" onclick="exportCSV('appointments')"><i class="fa-solid fa-file-csv me-1"></i>Export</button>
+          <button class="btn btn-primary" onclick="openForm('appointments')"><i class="fa-solid fa-plus me-1"></i>Book Appointment</button>
+        </div>
+        <div class="card"><div class="table-responsive" id="table-appointments"></div></div>
+      </section>
+
+      <!-- Records -->
+      <section id="page-records" class="page d-none">
+        <div class="alert alert-warning py-2 small"><i class="fa-solid fa-triangle-exclamation me-2"></i><b>DEMO DATA</b> — sample records for a college project. Not real medical records or medical advice.</div>
+        <div class="page-head">
+          <input class="form-control" id="search-records" placeholder="Search by patient, doctor or diagnosis..." oninput="render('records')">
+          <button class="btn btn-outline-secondary" onclick="exportCSV('records')"><i class="fa-solid fa-file-csv me-1"></i>Export</button>
+          <button class="btn btn-primary" onclick="openForm('records')"><i class="fa-solid fa-plus me-1"></i>Add Record</button>
+        </div>
+        <div class="card"><div class="table-responsive" id="table-records"></div></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Add/Edit modal -->
+<div class="modal fade" id="formModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="modalForm" novalidate>
+      <div class="modal-header"><h5 class="modal-title" id="modalTitle"></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="formFields"></div>
+      <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-1"></i>Save</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- View modal -->
+<div class="modal fade" id="viewModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fa-solid fa-file-medical me-2"></i>Medical Record</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="viewBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
